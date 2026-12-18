@@ -75,7 +75,15 @@ export default function SessionDetailsScreen({ route, navigation }: AppStackScre
   }
 
   async function handleReminder() {
-    const result = await reminder.toggle();
+    let result;
+    try {
+      result = await reminder.toggle();
+    } catch (e) {
+      console.warn('Reminder failed:', e);
+      const detail = e instanceof Error ? e.message : String(e);
+      setNotice({ tone: 'error', text: `Couldn't set the reminder. ${detail}` });
+      return;
+    }
     if (result.kind === 'scheduled')
       setNotice({ tone: 'info', text: `Reminder set. You'll get a notification in ${REMINDER_DELAY_SECONDS} seconds.` });
     else if (result.kind === 'canceled') setNotice({ tone: 'info', text: 'Reminder canceled.' });
