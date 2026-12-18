@@ -28,6 +28,16 @@ export default function AppTabs() {
         ...headerOptions,
         tabBarActiveTintColor: colors.navy,
         tabBarInactiveTintColor: colors.muted,
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+        tabBarBadgeStyle: { backgroundColor: colors.amber, color: colors.navy, fontWeight: '800' },
+        tabBarStyle: {
+          borderTopWidth: 0,
+          elevation: 12,
+          shadowColor: colors.navy,
+          shadowOpacity: 0.08,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: -4 },
+        },
         tabBarIcon: ({ focused, color, size }) => (
           <Ionicons name={icons[route.name][focused ? 0 : 1]} color={color} size={size} />
         ),

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Backdrop from '@/components/Backdrop';
 import FormField from '@/components/FormField';
 import PrimaryButton from '@/components/PrimaryButton';
 import StatusView from '@/components/StatusView';
@@ -60,10 +61,19 @@ export default function BookSessionScreen({ route, navigation }: AppStackScreenP
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
     >
+      <Backdrop />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.when}>
-          {formatSchedule(session.day, session.start_time, session.end_time)} · {session.room}
-        </Text>
+        <View style={styles.summary}>
+          <View style={[styles.summaryBadge, { backgroundColor: session.color }]}>
+            <Text style={styles.summaryLetter}>{session.subject.charAt(0)}</Text>
+          </View>
+          <View style={styles.summaryText}>
+            <Text style={styles.summaryTitle}>{session.subject}</Text>
+            <Text style={styles.when}>
+              {formatSchedule(session.day, session.start_time, session.end_time)} · {session.room}
+            </Text>
+          </View>
+        </View>
 
         {alreadyBooked ? (
           <View style={[styles.warning, styles.info]}>
@@ -113,9 +123,23 @@ export default function BookSessionScreen({ route, navigation }: AppStackScreenP
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
   container: { padding: 16, paddingBottom: 48 },
-  when: { color: colors.muted, marginBottom: 14 },
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#EEF0F6',
+  },
+  summaryBadge: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  summaryLetter: { color: colors.white, fontSize: 20, fontWeight: '800' },
+  summaryText: { flex: 1 },
+  summaryTitle: { fontSize: 17, fontWeight: '800', color: colors.navy },
+  when: { color: colors.muted, marginTop: 2, fontSize: 13 },
   warning: {
     backgroundColor: colors.amberSoft,
     borderColor: colors.amber,

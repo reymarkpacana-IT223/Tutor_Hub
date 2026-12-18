@@ -38,8 +38,8 @@ export default function PrimaryButton({ title, onPress, disabled, loading, varia
 const styles = StyleSheet.create({
   base: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 12,
+    minHeight: 50,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

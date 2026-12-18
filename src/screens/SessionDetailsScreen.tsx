@@ -1,5 +1,7 @@
-import { useLayoutEffect, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { useLayoutEffect, useState, type ComponentProps } from 'react';
 import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Backdrop from '@/components/Backdrop';
 import PrimaryButton from '@/components/PrimaryButton';
 import StatusView from '@/components/StatusView';
 import { useBookedSessions, useBookingMap, useCancelBooking, useCheckIn } from '@/hooks/useBookings';
@@ -115,20 +117,27 @@ export default function SessionDetailsScreen({ route, navigation }: AppStackScre
   }
 
   return (
-    <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
+    <View style={styles.flex}>
+    <Backdrop />
+    <ScrollView contentContainerStyle={styles.container}>
       <View style={[styles.banner, { backgroundColor: session.color }]}>
-        <Text style={styles.bannerLetter}>{session.subject.charAt(0)}</Text>
+        <View style={styles.bannerCircleBig} />
+        <View style={styles.bannerCircleSmall} />
+        <View style={styles.bannerBadge}>
+          <Text style={[styles.bannerLetter, { color: session.color }]}>{session.subject.charAt(0)}</Text>
+        </View>
       </View>
       <Text style={styles.subject}>{session.subject}</Text>
-      <Text style={styles.meta}>
-        {session.category} · {session.seats} seats
-      </Text>
+      <View style={styles.tags}>
+        <Text style={styles.tag}>{session.category}</Text>
+        <Text style={styles.tag}>{session.seats} seats</Text>
+      </View>
       <Text style={styles.description}>{session.description}</Text>
 
       <View style={styles.infoCard}>
-        <Info label="Tutor" value={session.tutor} />
-        <Info label="When" value={formatSchedule(session.day, session.start_time, session.end_time)} />
-        <Info label="Where" value={session.room} />
+        <Info icon="person-outline" label="Tutor" value={session.tutor} />
+        <Info icon="time-outline" label="When" value={formatSchedule(session.day, session.start_time, session.end_time)} />
+        <Info icon="location-outline" label="Where" value={session.room} />
       </View>
 
       {booking ? (
@@ -185,38 +194,106 @@ export default function SessionDetailsScreen({ route, navigation }: AppStackScre
         </View>
       ) : null}
     </ScrollView>
+    </View>
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+function Info({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   return (
     <View style={styles.info}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue}>{value}</Text>
+      <View style={styles.infoIcon}>
+        <Ionicons name={icon} size={18} color={colors.navy} />
+      </View>
+      <View style={styles.infoText}>
+        <Text style={styles.infoLabel}>{label}</Text>
+        <Text style={styles.infoValue}>{value}</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
   container: { padding: 16, paddingBottom: 40 },
-  banner: { height: 110, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  bannerLetter: { color: colors.white, fontSize: 44, fontWeight: '800' },
-  subject: { fontSize: 24, fontWeight: '800', color: colors.navy, marginTop: 16 },
-  meta: { color: colors.muted, marginTop: 2 },
-  description: { color: colors.text, fontSize: 15, marginTop: 10, lineHeight: 21 },
-  infoCard: { backgroundColor: colors.white, borderRadius: 14, padding: 14, marginTop: 16, gap: 12 },
-  info: {},
+  banner: {
+    height: 130,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  bannerCircleBig: {
+    position: 'absolute',
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    right: -60,
+    top: -80,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+  },
+  bannerCircleSmall: {
+    position: 'absolute',
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    left: -30,
+    bottom: -50,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  bannerBadge: {
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bannerLetter: { fontSize: 36, fontWeight: '800' },
+  subject: { fontSize: 26, fontWeight: '800', color: colors.navy, marginTop: 18 },
+  tags: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  tag: {
+    backgroundColor: colors.indigoSoft,
+    color: colors.navy,
+    fontSize: 12,
+    fontWeight: '700',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  description: { color: colors.text, fontSize: 15, marginTop: 12, lineHeight: 22 },
+  infoCard: {
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    padding: 16,
+    marginTop: 18,
+    gap: 14,
+    borderWidth: 1,
+    borderColor: '#EEF0F6',
+  },
+  info: { flexDirection: 'row', alignItems: 'center' },
+  infoIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: colors.amberSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  infoText: { flex: 1 },
   infoLabel: { color: colors.muted, fontSize: 12 },
   infoValue: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 2 },
-  bookedText: { color: colors.success, fontWeight: '700', textAlign: 'center', marginTop: 18 },
+  bookedText: { color: colors.success, fontWeight: '800', textAlign: 'center', marginTop: 20 },
   row: { flexDirection: 'row', marginTop: 14 },
   gap: { width: 10 },
   cancelRow: { marginTop: 18 },
-  notice: { borderRadius: 12, padding: 12, marginTop: 14 },
+  notice: { borderRadius: 14, padding: 12, marginTop: 14 },
   conflictTitle: { color: colors.amberText, fontWeight: '800', textAlign: 'center', marginBottom: 4 },
   noticeText: { color: colors.text, fontSize: 14, textAlign: 'center' },
-  settingsLink: { color: colors.navy, fontWeight: '700', textAlign: 'center', marginTop: 6 },
+  settingsLink: { color: colors.navy, fontWeight: '800', textAlign: 'center', marginTop: 6 },
 });
 
 const noticeStyles = StyleSheet.create({

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/theme/colors';
@@ -20,6 +21,7 @@ function SessionCard({ session, booked, onPress, checkedIn = false, conflict = f
       onPress={() => onPress(session.id)}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
+      <View style={[styles.accent, { backgroundColor: session.color }]} />
       <View style={[styles.circle, { backgroundColor: session.color }]}>
         <Text style={styles.initial}>{session.subject.charAt(0).toUpperCase()}</Text>
       </View>
@@ -41,6 +43,13 @@ function SessionCard({ session, booked, onPress, checkedIn = false, conflict = f
         <Text style={styles.description} numberOfLines={2}>
           {session.description}
         </Text>
+        <View style={styles.footer}>
+          <Ionicons name="location-outline" size={13} color={colors.muted} />
+          <Text style={styles.room} numberOfLines={1}>
+            {session.room}
+          </Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.border} />
+        </View>
       </View>
     </Pressable>
   );
@@ -53,37 +62,42 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: colors.card,
-    borderRadius: 14,
+    borderRadius: 18,
     padding: 14,
+    paddingLeft: 18,
     marginHorizontal: 16,
     marginBottom: 12,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#EEF0F6',
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: colors.navy,
         shadowOpacity: 0.08,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 3 },
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 6 },
       },
       android: { elevation: 3 },
       default: {},
     }),
   },
-  pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  accent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
   circle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
-  initial: { color: colors.white, fontSize: 20, fontWeight: '700' },
+  initial: { color: colors.white, fontSize: 21, fontWeight: '800' },
   body: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
-  subject: { fontSize: 16, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  subject: { fontSize: 16, fontWeight: '800', color: colors.navy, flexShrink: 1 },
   badge: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
@@ -92,6 +106,8 @@ const styles = StyleSheet.create({
   booked: { backgroundColor: colors.amber, color: colors.navy },
   checkedIn: { backgroundColor: colors.successSoft, color: colors.success },
   conflict: { backgroundColor: colors.dangerSoft, color: colors.danger },
-  meta: { color: colors.muted, fontSize: 12, marginTop: 3 },
+  meta: { color: colors.indigo, fontSize: 12, fontWeight: '600', marginTop: 3 },
   description: { color: colors.text, fontSize: 13, marginTop: 6, lineHeight: 18 },
+  footer: { flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 4 },
+  room: { flex: 1, color: colors.muted, fontSize: 12 },
 });

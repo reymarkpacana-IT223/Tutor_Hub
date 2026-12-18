@@ -1,6 +1,8 @@
 export const colors = {
   navy: '#1E1B4B',
   navyLight: '#312E81',
+  indigo: '#6366F1',
+  indigoSoft: '#E0E7FF',
   amber: '#F59E0B',
   amberSoft: '#FEF3C7',
   amberText: '#92400E',

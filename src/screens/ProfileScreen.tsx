@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Backdrop from '@/components/Backdrop';
 import PrimaryButton from '@/components/PrimaryButton';
 import { useAuth } from '@/context/AuthContext';
 import { useSignOut } from '@/hooks/useAuthActions';
@@ -41,7 +42,14 @@ export default function ProfileScreen() {
   const checked = bookings?.filter((b) => b.checked_in).length ?? 0;
 
   return (
-    <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
+    <View style={styles.flex}>
+    <Backdrop />
+    <ScrollView contentContainerStyle={styles.scroll}>
+      <View style={styles.hero}>
+        <View style={styles.heroCircle} />
+        <View style={styles.heroCircleSmall} />
+      </View>
+      <View style={styles.container}>
       <View style={styles.avatar}>
         {photoUri ? (
           <Image source={{ uri: photoUri }} style={styles.photo} accessibilityLabel="Profile photo" />
@@ -50,9 +58,17 @@ export default function ProfileScreen() {
         )}
       </View>
       <Text style={styles.email}>{session?.user.email}</Text>
-      <Text style={styles.stats}>
-        {total} {total === 1 ? 'booking' : 'bookings'} · {checked} checked in
-      </Text>
+      <View style={styles.statsRow}>
+        <View style={styles.stat}>
+          <Text style={styles.statValue}>{total}</Text>
+          <Text style={styles.statLabel}>{total === 1 ? 'booking' : 'bookings'}</Text>
+        </View>
+        <View style={styles.statDivider} />
+        <View style={styles.stat}>
+          <Text style={styles.statValue}>{checked}</Text>
+          <Text style={styles.statLabel}>checked in</Text>
+        </View>
+      </View>
 
       <View style={styles.row}>
         <PrimaryButton title="Choose photo" onPress={() => pickPhotoFromLibrary().then(handle)} />
@@ -82,35 +98,87 @@ export default function ProfileScreen() {
       <View style={[styles.row, styles.logout]}>
         <PrimaryButton title="Log out" variant="danger" onPress={() => signOut.mutate()} loading={signOut.isPending} />
       </View>
+      </View>
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  container: { padding: 20, alignItems: 'center' },
+  flex: { flex: 1 },
+  scroll: { paddingBottom: 40 },
+  hero: {
+    height: 110,
+    backgroundColor: colors.navy,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    overflow: 'hidden',
+  },
+  heroCircle: {
+    position: 'absolute',
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    right: -40,
+    top: -60,
+    backgroundColor: 'rgba(245, 158, 11, 0.22)',
+  },
+  heroCircleSmall: {
+    position: 'absolute',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    left: 20,
+    bottom: -60,
+    backgroundColor: 'rgba(129, 140, 248, 0.25)',
+  },
+  container: { paddingHorizontal: 20, alignItems: 'center', marginTop: -64 },
   avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 3,
+    width: 128,
+    height: 128,
+    borderRadius: 64,
+    borderWidth: 4,
     borderColor: colors.amber,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     backgroundColor: colors.white,
-    marginTop: 12,
   },
   photo: { width: '100%', height: '100%' },
-  noPhoto: { color: colors.muted },
-  email: { fontSize: 16, fontWeight: '700', color: colors.navy, marginTop: 14 },
-  stats: { color: colors.muted, marginTop: 4 },
-  row: { flexDirection: 'row', marginTop: 20, alignSelf: 'stretch' },
+  noPhoto: { color: colors.muted, fontWeight: '600' },
+  email: { fontSize: 17, fontWeight: '800', color: colors.navy, marginTop: 14 },
+  statsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    marginTop: 14,
+    borderWidth: 1,
+    borderColor: '#EEF0F6',
+    ...Platform.select({
+      ios: { shadowColor: colors.navy, shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+      android: { elevation: 2 },
+      default: {},
+    }),
+  },
+  stat: { alignItems: 'center', minWidth: 80 },
+  statValue: { fontSize: 22, fontWeight: '800', color: colors.navy },
+  statLabel: { fontSize: 12, color: colors.muted },
+  statDivider: { width: 1, height: 32, backgroundColor: colors.border, marginHorizontal: 16 },
+  row: { flexDirection: 'row', marginTop: 22, alignSelf: 'stretch' },
   gap: { width: 10 },
-  permission: { alignSelf: 'stretch', backgroundColor: colors.white, borderRadius: 12, padding: 14, marginTop: 16 },
-  permissionLabel: { color: colors.muted, fontSize: 12 },
+  permission: {
+    alignSelf: 'stretch',
+    backgroundColor: colors.amberSoft,
+    borderRadius: 14,
+    padding: 14,
+    marginTop: 16,
+  },
+  permissionLabel: { color: colors.amberText, fontSize: 12 },
   permissionText: { color: colors.text, fontWeight: '700', marginTop: 2 },
-  settings: { color: colors.navy, fontWeight: '700', marginTop: 8 },
+  settings: { color: colors.navy, fontWeight: '800', marginTop: 8 },
   remove: { color: colors.muted, marginTop: 14 },
   error: { color: colors.danger, marginTop: 16 },
   logout: { marginTop: 32 },

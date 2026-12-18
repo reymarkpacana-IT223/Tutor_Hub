@@ -21,16 +21,16 @@ export default memo(FilterChip);
 
 const styles = StyleSheet.create({
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 18,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
     marginRight: 8,
   },
-  selected: { backgroundColor: colors.navy, borderColor: colors.navy },
+  selected: { backgroundColor: colors.amber, borderColor: colors.amber },
   pressed: { opacity: 0.7 },
-  label: { fontSize: 13, color: colors.text, fontWeight: '600' },
-  selectedLabel: { color: colors.white },
+  label: { fontSize: 13, color: colors.navy, fontWeight: '700' },
+  selectedLabel: { color: colors.navy },
 });
