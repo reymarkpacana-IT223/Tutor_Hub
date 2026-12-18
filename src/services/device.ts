@@ -77,12 +77,23 @@ Notifications.setNotificationHandler({
 export type ReminderResult = { kind: 'scheduled'; id: string } | { kind: 'permission'; state: PermissionState };
 
 export async function scheduleReminder(subject: string, room: string): Promise<ReminderResult> {
+  let channelId: string | undefined;
   if (Platform.OS === 'android') {
     // Android 13+ shows the permission prompt only after a channel exists.
-    await Notifications.setNotificationChannelAsync('reminders', {
-      name: 'Session reminders',
-      importance: Notifications.AndroidImportance.HIGH,
-    });
+    // Expo Go on some phones throws here; then the default channel is used.
+    try {
+      await Notifications.setNotificationChannelAsync('reminders', {
+        name: 'Session reminders',
+        description: 'Reminders for booked tutoring sessions',
+        importance: Notifications.AndroidImportance.HIGH,
+        sound: 'default',
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#F59E0B',
+      });
+      channelId = 'reminders';
+    } catch (e) {
+      console.warn('Could not create the reminders channel, using the default one.', e);
+    }
   }
   const state = toState(await Notifications.requestPermissionsAsync());
   if (state !== 'granted') return { kind: 'permission', state };
@@ -94,7 +105,7 @@ export async function scheduleReminder(subject: string, room: string): Promise<R
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: REMINDER_DELAY_SECONDS,
-      channelId: 'reminders',
+      ...(channelId ? { channelId } : {}),
     },
   });
   return { kind: 'scheduled', id };
