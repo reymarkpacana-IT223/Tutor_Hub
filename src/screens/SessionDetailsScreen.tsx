@@ -2,14 +2,15 @@ import { useLayoutEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from '@/components/PrimaryButton';
 import StatusView from '@/components/StatusView';
-import { useBookingMap, useCancelBooking, useCheckIn } from '@/hooks/useBookings';
+import { useBookedSessions, useBookingMap, useCancelBooking, useCheckIn } from '@/hooks/useBookings';
 import { useReminder } from '@/hooks/useReminder';
-import { useSession } from '@/hooks/useSessions';
+import { useSession, useSessions } from '@/hooks/useSessions';
 import type { AppStackScreenProps } from '@/navigation/types';
 import { getCurrentPosition, REMINDER_DELAY_SECONDS } from '@/services/device';
 import { colors } from '@/theme/colors';
 import { CHECK_IN_RADIUS_M, distanceM, isWithinCheckIn } from '@/utils/distance';
 import { friendlyError } from '@/utils/errors';
+import { hasConflict } from '@/utils/hasConflict';
 import { formatSchedule } from '@/utils/time';
 
 type Notice = { tone: 'info' | 'warn' | 'error' | 'success'; text: string; openSettings?: boolean };
@@ -18,6 +19,7 @@ export default function SessionDetailsScreen({ route, navigation }: AppStackScre
   const { sessionId } = route.params;
   const { session, isPending, isError, refetch } = useSession(sessionId);
   const booking = useBookingMap().get(sessionId);
+  const bookedSessions = useBookedSessions(useSessions().data);
   const cancel = useCancelBooking();
   const checkIn = useCheckIn();
   const reminder = useReminder(session);
@@ -31,6 +33,8 @@ export default function SessionDetailsScreen({ route, navigation }: AppStackScre
   if (isPending) return <StatusView kind="loading" />;
   if (isError) return <StatusView kind="error" message="Couldn't load this session." onRetry={() => refetch()} />;
   if (!session) return <StatusView kind="empty" message="This session no longer exists." />;
+
+  const conflict = booking ? null : hasConflict(session, bookedSessions);
 
   async function handleCheckIn() {
     if (!session || !booking) return;
@@ -137,12 +141,23 @@ export default function SessionDetailsScreen({ route, navigation }: AppStackScre
           </View>
         </>
       ) : (
+        <>
+          {conflict ? (
+            <View style={[styles.notice, noticeStyles.warn]}>
+              <Text style={styles.conflictTitle}>Schedule conflict</Text>
+              <Text style={styles.noticeText}>
+                You already booked {conflict.subject} on{' '}
+                {formatSchedule(conflict.day, conflict.start_time, conflict.end_time)}.
+              </Text>
+            </View>
+          ) : null}
         <View style={styles.row}>
           <PrimaryButton
-            title="Book this session"
+            title={conflict ? 'Book anyway' : 'Book this session'}
             onPress={() => navigation.navigate('BookSession', { sessionId })}
           />
         </View>
+        </>
       )}
 
       {notice ? (
@@ -191,6 +206,7 @@ const styles = StyleSheet.create({
   gap: { width: 10 },
   cancelRow: { marginTop: 18 },
   notice: { borderRadius: 12, padding: 12, marginTop: 14 },
+  conflictTitle: { color: colors.amberText, fontWeight: '800', textAlign: 'center', marginBottom: 4 },
   noticeText: { color: colors.text, fontSize: 14, textAlign: 'center' },
   settingsLink: { color: colors.navy, fontWeight: '700', textAlign: 'center', marginTop: 6 },
 });
