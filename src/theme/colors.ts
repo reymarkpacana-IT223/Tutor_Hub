@@ -1,0 +1,17 @@
+export const colors = {
+  navy: '#1E1B4B',
+  navyLight: '#312E81',
+  amber: '#F59E0B',
+  amberSoft: '#FEF3C7',
+  amberText: '#92400E',
+  background: '#F4F5FA',
+  card: '#FFFFFF',
+  text: '#111827',
+  muted: '#6B7280',
+  border: '#E5E7EB',
+  danger: '#DC2626',
+  dangerSoft: '#FEE2E2',
+  success: '#16A34A',
+  successSoft: '#DCFCE7',
+  white: '#FFFFFF',
+};
