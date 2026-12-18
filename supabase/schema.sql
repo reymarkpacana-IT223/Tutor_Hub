@@ -55,6 +55,11 @@ create policy "Users delete their own bookings"
   on bookings for delete to authenticated
   using ((select auth.uid()) = user_id);
 
+-- ============ Table access for the Data API ============
+-- RLS above decides which rows; these grants let the API roles use the tables at all.
+grant select on sessions to anon, authenticated;
+grant select, insert, update, delete on bookings to authenticated;
+
 -- ============ Starter data ============
 -- TODO before the demo: change lat/lng to real places on your campus (or near home)
 -- so that the 200 m check-in can be tested.
@@ -77,3 +82,6 @@ values
    'Logic, sets, and proofs with step-by-step solutions.'),
   ('Database Systems', 'Ivan Garcia, BSIT 4', 'Programming', 'Sat', '08:00', '10:00', 'ICT Building, Lab 3', 8.4542, 124.6319, 7, '#DC2626',
    'ER diagrams, normalization, and SQL queries for your project.');
+
+-- Tell the Data API to see the new tables right away.
+notify pgrst, 'reload schema';
