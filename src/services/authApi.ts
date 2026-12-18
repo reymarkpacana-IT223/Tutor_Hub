@@ -1,5 +1,9 @@
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/services/supabase';
+import { isSupabaseConfigured, supabase } from '@/services/supabase';
+
+function assertConfigured() {
+  if (!isSupabaseConfigured) throw new Error('Supabase is not configured');
+}
 
 export async function getCurrentSession(): Promise<Session | null> {
   const { data, error } = await supabase.auth.getSession();
@@ -13,12 +17,14 @@ export function onSessionChange(callback: (session: Session | null) => void): ()
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
+  assertConfigured();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw new Error(error.message);
 }
 
 /** Returns true when the account is signed in right away (email confirmation off). */
 export async function signUp(email: string, password: string): Promise<boolean> {
+  assertConfigured();
   const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) throw new Error(error.message);
   return data.session !== null;

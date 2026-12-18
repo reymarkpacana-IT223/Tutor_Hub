@@ -2,6 +2,8 @@
 export function friendlyError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error ?? '');
   const text = raw.toLowerCase();
+  if (text.includes('supabase is not configured'))
+    return 'The app is missing its Supabase keys. Add them to .env and restart Expo.';
   if (text.includes('invalid login credentials')) return 'Wrong email or password.';
   if (text.includes('already registered')) return 'An account with this email already exists.';
   if (text.includes('email not confirmed')) return 'Please confirm your email first, then log in.';
